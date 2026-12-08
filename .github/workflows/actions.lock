@@ -5,11 +5,11 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/cd.yml':
         - 'actions/checkout@v4.4.0'
-        - 'astral-sh/setup-uv@v5.4.2'
+        - 'astral-sh/setup-uv@v10.4.2'
         - 'softprops/action-gh-release@v2.6.2'
     '.github/workflows/ci.yml':
         - 'actions/checkout@v4.4.0'
-        - 'astral-sh/setup-uv@v5.4.2'
+        - 'astral-sh/setup-uv@v10.4.2'
     '.github/workflows/pr-hygiene.yml': []
     '.github/workflows/secret-scan.yml': []
     '.github/workflows/wiki.yml':
@@ -20,9 +20,9 @@ dependencies:
         commit: 'sha1-11d5960a326750d5838078e36cf38b85af677262'
         owner_id: 44036562
         repo_id: 197814629
-    'astral-sh/setup-uv@v5.4.2':
-        ref: 'v5.4.2'
-        commit: 'sha1-d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86'
+    'astral-sh/setup-uv@v10.4.2':
+        ref: 'v10.4.2'
+        commit: 'sha1-36300bab3f61b84e19f32b6bd26b7897f3c7e951'
         owner_id: 115962839
         repo_id: 846733598
     'softprops/action-gh-release@v2.6.2':
