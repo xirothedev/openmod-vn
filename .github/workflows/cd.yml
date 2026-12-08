@@ -24,7 +24,7 @@ jobs:
       # Weights (dist/viguard-x/*) are built on bvpt3, not CI: place them in
       # dist/viguard-x/ before tagging and they ride the same release.
       # Missing weights do not fail the release (fail_on_unmatched_files: false).
-      - uses: softprops/action-gh-release@v2.6.2
+      - uses: softprops/action-gh-release@v3.0.5
         with:
           files: |
             dist/openmod.db
