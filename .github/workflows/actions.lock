@@ -6,7 +6,7 @@ workflows:
     '.github/workflows/cd.yml':
         - 'actions/checkout@v4.4.0'
         - 'astral-sh/setup-uv@v5.4.2'
-        - 'softprops/action-gh-release@v2.6.2'
+        - 'softprops/action-gh-release@v3.0.5'
     '.github/workflows/ci.yml':
         - 'actions/checkout@v4.4.0'
         - 'astral-sh/setup-uv@v5.4.2'
@@ -25,8 +25,8 @@ dependencies:
         commit: 'sha1-d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86'
         owner_id: 115962839
         repo_id: 846733598
-    'softprops/action-gh-release@v2.6.2':
-        ref: 'v2.6.2'
-        commit: 'sha1-3bb12739c298aeb8a4eeaf626c5b8d85266b0e65'
+    'softprops/action-gh-release@v3.0.5':
+        ref: 'v3.0.5'
+        commit: 'sha1-88b783939ccdbabad21b9a37510aed7fad5f2e60'
         owner_id: 2242
         repo_id: 204253808
