@@ -1,0 +1,17 @@
+# Dependabot baseline - see The-Resonance-Team/.github rules/dependabot.md.
+version: 2
+
+updates:
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+    groups:
+      minor-and-patch:
+        patterns: ['*']
+        update-types: ['minor', 'patch']
+    labels: ['dependencies', 'automated']
+    commit-message:
+      prefix: 'ci'
+    open-pull-requests-limit: 5
