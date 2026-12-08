@@ -2,16 +2,16 @@
 version: 2
 
 updates:
-  - package-ecosystem: 'github-actions'
-    directory: '/'
+  - package-ecosystem: "github-actions"
+    directory: "/"
     schedule:
-      interval: 'weekly'
-      day: 'monday'
+      interval: "weekly"
+      day: "monday"
     groups:
       minor-and-patch:
-        patterns: ['*']
-        update-types: ['minor', 'patch']
-    labels: ['dependencies', 'automated']
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    labels: ["dependencies", "automated"]
     commit-message:
-      prefix: 'ci'
+      prefix: "ci"
     open-pull-requests-limit: 5
