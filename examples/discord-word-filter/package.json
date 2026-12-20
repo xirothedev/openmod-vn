@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "packageManager": "bun@1.5.0",
   "description": "OpenMod-VN example: discord.js bot filtering toxic messages",
   "scripts": {
     "demo": "bun src/demo.ts",
