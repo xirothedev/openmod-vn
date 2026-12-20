@@ -1,16 +1,24 @@
 name: wiki
+
 on:
   push:
     branches: [main]
     tags: ["v*.*.*"]
   workflow_dispatch:
+
 permissions:
   contents: write
+
+concurrency:
+  group: wiki-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4.4.0
+      - uses: actions/checkout@v7.0.1
       - name: Publish wiki
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

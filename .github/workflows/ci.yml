@@ -1,20 +1,69 @@
 name: ci
+
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  check:
+  python:
+    name: python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.14"]
     steps:
-      - uses: actions/checkout@v4.4.0
-      - uses: astral-sh/setup-uv@v5.4.2
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
-          python-version: "3.11"
-      - run: uv sync --all-extras
+          python-version: ${{ matrix.python-version }}
+          enable-cache: true
+          cache-dependency-glob: apps/core/uv.lock
+      - name: Install
+        run: uv sync --extra test --extra dev --locked
         working-directory: apps/core
-      - run: uv run ruff check src tests ../../scripts
+      - name: Lint
+        run: uv run ruff check src tests ../../scripts
         working-directory: apps/core
-      - run: python3 scripts/validate_datasets.py
-      - run: uv run pytest -q
+      - name: Format check
+        run: uv run ruff format --check src tests ../../scripts
         working-directory: apps/core
-      - run: python3 scripts/build_releases.py
+      - name: Validate datasets
+        run: python3 scripts/validate_datasets.py
+      - name: Test
+        run: uv run pytest -q
+        working-directory: apps/core
+      - name: Build release artifacts
+        run: python3 scripts/build_releases.py
+      - name: Build wheel
+        if: matrix.python-version == '3.11'
+        run: uv build
+        working-directory: apps/core
+
+  examples:
+    name: example ${{ matrix.example }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        example: [discord-word-filter, nestjs-message-guard]
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: 1.5.0
+      - run: bun install --frozen-lockfile
+        working-directory: examples/${{ matrix.example }}
+      - run: bun run typecheck
+        working-directory: examples/${{ matrix.example }}

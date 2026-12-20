@@ -75,7 +75,7 @@ def normalize(text: str) -> Normalized:
         # longest-first teencode handled by full-word lookup (tables are word-level)
         rep = teen.get(w, w)
         if rep == w:
-            for c, ai in zip(buf_word, buf_idx):
+            for c, ai in zip(buf_word, buf_idx, strict=False):
                 out.append(c)
                 out_align.append(ai)
         else:

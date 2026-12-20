@@ -171,20 +171,14 @@ def export_onnx_stub(out_dir: Path | str) -> Path:
         "quant": "int8-dynamic",
         "gate": {"p99_ms": 15, "batch": 1, "seq": 96},
     }
-    (out / "manifest.json").write_text(
-        json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
-    )
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(f"onnx stub manifest written to {out / 'manifest.json'}")
     return out
 
 
 def list_steps() -> int:
-    print(
-        "0. prep venv (peft/bnb/optimum) + license verify + ROLLBACK.txt, one job in tmux"
-    )
-    print(
-        "1. teacher-label ViHOS spans + HateCheck-VI with ViHateT5/ViSoBERT (research-only)"
-    )
+    print("0. prep venv (peft/bnb/optimum) + license verify + ROLLBACK.txt, one job in tmux")
+    print("1. teacher-label ViHOS spans + HateCheck-VI with ViHateT5/ViSoBERT (research-only)")
     print("2. human review every teacher label before it enters data/")
     print(f"3. fine-tune {FAST_MODEL} 3-way + span head (fallback {FALLBACK_MODEL})")
     print("4. export ONNX opset17 + dynamic int8, gate p99 <15ms CPU batch1 seq96")

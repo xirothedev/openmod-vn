@@ -108,9 +108,7 @@ def generate(tok, model, device: str, text: str, prefix: str, max_tokens: int) -
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(
-        description="Offline teacher labeling (UNREVIEWED output)"
-    )
+    ap = argparse.ArgumentParser(description="Offline teacher labeling (UNREVIEWED output)")
     ap.add_argument("--input", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--limit", type=int, default=0)

@@ -19,7 +19,7 @@ from collections import Counter
 from pathlib import Path
 
 LABELS = ["ALLOW", "BORDERLINE", "BLOCK"]
-LABEL2ID = {l: i for i, l in enumerate(LABELS)}
+LABEL2ID = {label: i for i, label in enumerate(LABELS)}
 CLS_LABELS = LABELS
 BIO_LABELS = ["O", "B", "I"]
 
@@ -40,9 +40,7 @@ SLICES = {
 
 def load_rows(path: Path) -> list[dict]:
     return [
-        json.loads(line)
-        for line in path.read_text(encoding="utf-8").splitlines()
-        if line.strip()
+        json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()
     ]
 
 
@@ -92,9 +90,9 @@ def encode(tok, row: dict, seq_max: int):
 def macro_f1(gold: list[int], pred: list[int], n: int = 3) -> tuple[float, list[float]]:
     f1s = []
     for c in range(n):
-        tp = sum(1 for g, p in zip(gold, pred) if g == p == c)
-        fp = sum(1 for g, p in zip(gold, pred) if g != c and p == c)
-        fn = sum(1 for g, p in zip(gold, pred) if g == c and p != c)
+        tp = sum(1 for g, p in zip(gold, pred, strict=False) if g == p == c)
+        fp = sum(1 for g, p in zip(gold, pred, strict=False) if g != c and p == c)
+        fn = sum(1 for g, p in zip(gold, pred, strict=False) if g == c and p != c)
         if tp == 0:
             f1s.append(0.0)
         else:
@@ -133,9 +131,7 @@ def main() -> int:
 
     rows = load_rows(Path(a.data))
     train_rows, eval_rows = strat_split(rows, a.eval_frac, a.seed)
-    print(
-        f"bakeoff: model={a.model} train={len(train_rows)} eval={len(eval_rows)} device={device}"
-    )
+    print(f"bakeoff: model={a.model} train={len(train_rows)} eval={len(eval_rows)} device={device}")
 
     tok = AutoTokenizer.from_pretrained(a.model, trust_remote_code=False)
     base = AutoModel.from_pretrained(a.model, trust_remote_code=False)
@@ -156,7 +152,7 @@ def main() -> int:
     net = Judge().to(device)
     dist = Counter(r["label"] for r in train_rows)
     alpha = torch.tensor(
-        [len(train_rows) / dist[l] for l in LABELS], dtype=torch.float32
+        [len(train_rows) / dist[label] for label in LABELS], dtype=torch.float32
     ).to(device)
     gamma = a.focal_gamma
     use_focal = not a.no_focal
@@ -167,11 +163,7 @@ def main() -> int:
         at = weight[target]
         if use_focal:
             return (
-                -(
-                    at
-                    * (1 - pt) ** gamma
-                    * logp.gather(1, target.unsqueeze(1)).squeeze(1)
-                )
+                -(at * (1 - pt) ** gamma * logp.gather(1, target.unsqueeze(1)).squeeze(1))
             ).mean()
         return torch.nn.functional.nll_loss(logp, target, weight=weight)
 
@@ -215,14 +207,10 @@ def main() -> int:
             gold += labs.tolist()
             pred += logits.argmax(-1).tolist()
         mf1, f1s = macro_f1(gold, pred)
-        acc = sum(g == p for g, p in zip(gold, pred)) / len(gold)
+        acc = sum(g == p for g, p in zip(gold, pred, strict=False)) / len(gold)
         slices = {}
         for name, kws in SLICES.items():
-            idx = [
-                i
-                for i, r in enumerate(eval_rows)
-                if any(k in r["text"].lower() for k in kws)
-            ]
+            idx = [i for i, r in enumerate(eval_rows) if any(k in r["text"].lower() for k in kws)]
             if len(idx) >= 10:
                 g = [gold[i] for i in idx]
                 p = [pred[i] for i in idx]
@@ -230,7 +218,7 @@ def main() -> int:
                 slices[name] = {
                     "n": len(idx),
                     "mf1": sm,
-                    "acc": sum(a == b for a, b in zip(g, p)) / len(idx),
+                    "acc": sum(a == b for a, b in zip(g, p, strict=False)) / len(idx),
                 }
             else:
                 slices[name] = {"n": len(idx)}
@@ -279,7 +267,7 @@ def main() -> int:
     metrics = {
         "model": a.model,
         "mf1": mf1,
-        "f1_per_class": dict(zip(CLS_LABELS, f1s)),
+        "f1_per_class": dict(zip(CLS_LABELS, f1s, strict=False)),
         "acc": acc,
         "slices": slices,
         "focal_gamma": gamma if use_focal else 0.0,

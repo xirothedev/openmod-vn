@@ -1,12 +1,16 @@
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v5.0.0
+    rev: v6.0.0
     hooks:
       - id: trailing-whitespace
         exclude: ^data/.*\.jsonl$
       - id: end-of-file-fixer
         exclude: ^data/.*\.jsonl$
       - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: detect-private-key
       - id: check-added-large-files
         # data/ versions training rows as product (l3_vi.jsonl ~5MB); keep cap tight otherwise
         args: ["--maxkb=6000"]
@@ -15,6 +19,12 @@ repos:
       - id: ruff
         name: ruff check
         entry: bash -c 'cd apps/core && uv run ruff check src tests ../../scripts'
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: ruff-format
+        name: ruff format check
+        entry: bash -c 'cd apps/core && uv run ruff format --check src tests ../../scripts'
         language: system
         pass_filenames: false
         always_run: true

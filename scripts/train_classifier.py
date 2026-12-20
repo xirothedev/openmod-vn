@@ -82,9 +82,7 @@ def smoke(cfg: ClassifierConfig) -> int:
         f"eff={cfg.effective_batch} fp16={cfg.fp16} seq={cfg.seq_max} "
         f"lr={cfg.lr} epochs={cfg.epochs} base={BASE_MODEL}"
     )
-    print(
-        "smoke: PASS (training loop TODO — mirror finetune_encoder.py CLS head 2-way)"
-    )
+    print("smoke: PASS (training loop TODO — mirror finetune_encoder.py CLS head 2-way)")
     return 0
 
 
