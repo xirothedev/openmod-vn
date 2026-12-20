@@ -2,8 +2,15 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
 dist/
 .venv/
 .firecrawl/
 data/_staging/
 node_modules/
+.DS_Store
+.env
+.coverage
+coverage.xml
+htmlcov/
+*.egg-info/

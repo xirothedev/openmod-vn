@@ -53,9 +53,7 @@ def convert_offensive() -> int:
     group = "ungrouped"
     rows: list[dict] = []
     n = 0
-    for line in (
-        (STAGE / "vn_offensive_words.txt").read_text(encoding="utf-8").splitlines()
-    ):
+    for line in (STAGE / "vn_offensive_words.txt").read_text(encoding="utf-8").splitlines():
         s = line.strip()
         if not s:
             continue

@@ -309,7 +309,7 @@ class TransformerSpanJudge:
         spans: list[tuple[int, int]] = []
         start: int | None = None
         prev = 0
-        for (s, e), t in zip(offsets, tags):
+        for (s, e), t in zip(offsets, tags, strict=False):
             if t == 1 or (t == 2 and start is None):
                 if start is not None:
                     spans.append((start, prev))

@@ -42,9 +42,7 @@ def main() -> None:
     out.mkdir(exist_ok=True)
     for p in (ROOT / "data").rglob("*.jsonl"):
         rows = [
-            json.loads(l)
-            for l in p.read_text(encoding="utf-8").splitlines()
-            if l.strip()
+            json.loads(line) for line in p.read_text(encoding="utf-8").splitlines() if line.strip()
         ]
         if not rows:
             continue
@@ -57,18 +55,14 @@ def main() -> None:
         # Flat JSON array: direct download use, no sqlite client needed.
         # JS: const rows = await (await fetch(URL)).json()
         jsonp = out / f"{str(rel).replace('/', '_')}.json"
-        jsonp.write_text(
-            json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
-        )
+        jsonp.write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         dbp = out / "openmod.db"
         con = sqlite3.connect(dbp)
         tbl = str(rel).replace("/", "_")
         cols = sorted({k for r in rows for k in r})
         coltypes = {c: _col_type([r.get(c) for r in rows]) for c in cols}
         con.execute(f"DROP TABLE IF EXISTS [{tbl}]")
-        con.execute(
-            f"CREATE TABLE [{tbl}] ({', '.join(f'[{c}] {coltypes[c]}' for c in cols)})"
-        )
+        con.execute(f"CREATE TABLE [{tbl}] ({', '.join(f'[{c}] {coltypes[c]}' for c in cols)})")
         for r in rows:
             con.execute(
                 f"INSERT INTO [{tbl}] VALUES ({', '.join('?' for _ in cols)})",

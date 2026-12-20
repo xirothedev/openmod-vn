@@ -17,9 +17,7 @@ import re
 from pathlib import Path
 
 SEVERITY = {"HATE": 3, "OFFENSIVE": 2, "CLEAN": 0}
-S5_PATTERN = re.compile(
-    r"phản động|\+ sản|cộng sản|đảng |đảng\.|chính trị|bầu cử|biểu tình"
-)
+S5_PATTERN = re.compile(r"phản động|\+ sản|cộng sản|đảng |đảng\.|chính trị|bầu cử|biểu tình")
 
 
 def load(path: Path, prefix: str) -> list[dict]:

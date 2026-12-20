@@ -42,7 +42,7 @@ class LexicalMatcher:
                     continue
                 hits.append(self._hit(p, s, e, align))
             return hits
-        for p, term in zip(self._index, [t for t in self._expanded]):
+        for p, term in zip(self._index, [t for t in self._expanded], strict=False):
             start = norm.find(term)
             while start != -1:
                 end = start + len(term)

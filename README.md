@@ -1,7 +1,8 @@
 # openmod-vn
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](apps/core/pyproject.toml)
+[![Python 3.11-3.14](https://img.shields.io/badge/python-3.11%20--%203.14-blue.svg)](apps/core/pyproject.toml)
+[![ci](https://github.com/xirothedev/openmod-vn/actions/workflows/ci.yml/badge.svg)](https://github.com/xirothedev/openmod-vn/actions/workflows/ci.yml)
 [![Release v0.2.0](https://img.shields.io/github/v/release/xirothedev/openmod-vn)](https://github.com/xirothedev/openmod-vn/releases)
 [![Tests](https://img.shields.io/badge/tests-passing-brightgreen.svg)](apps/core/tests)
 

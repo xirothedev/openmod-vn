@@ -21,7 +21,7 @@ def load(p: Path) -> list[dict]:
                     out.append(json.loads(line))
                 except json.JSONDecodeError as e:
                     print(f"FAIL {p}:{i} bad json: {e}")
-                    raise SystemExit(1)
+                    raise SystemExit(1) from e
     return out
 
 
@@ -62,9 +62,7 @@ def main() -> None:
                         low = str(ex).lower()
                         missing = [t for t in toks if t not in low]
                         if missing:
-                            print(
-                                f"FAIL {i} {side} example misses tokens {missing}: {ex[:60]}"
-                            )
+                            print(f"FAIL {i} {side} example misses tokens {missing}: {ex[:60]}")
                             raise SystemExit(1)
                 if d.get("individual_tokens_clean") is not True:
                     print(f"FAIL {i} individual_tokens_clean must be true")
