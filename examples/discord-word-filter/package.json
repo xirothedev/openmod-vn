@@ -12,7 +12,7 @@
     "typecheck": "bunx tsc --noEmit"
   },
   "optionalDependencies": {
-    "discord.js": "^14.27.0"
+    "discord.js": "^14.28.1"
   },
   "devDependencies": {
     "typescript": "^7.0.2"
