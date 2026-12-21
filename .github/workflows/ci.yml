@@ -1,4 +1,4 @@
-name: ci
+name: CI
 
 on:
   push:
@@ -6,64 +6,132 @@ on:
   pull_request:
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  python:
-    name: python ${{ matrix.python-version }}
+  lint:
+    name: Lint
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.11"
+          enable-cache: true
+          cache-dependency-glob: apps/core/uv.lock
+      - name: Install dependencies
+        run: uv sync --extra dev --locked
+        working-directory: apps/core
+      - name: Lint
+        run: uv run ruff check src tests ../../scripts
+        working-directory: apps/core
+      - name: Check formatting
+        run: uv run ruff format --check src tests ../../scripts
+        working-directory: apps/core
+
+  test:
+    name: Test (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
         python-version: ["3.11", "3.14"]
     steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: ${{ matrix.python-version }}
           enable-cache: true
           cache-dependency-glob: apps/core/uv.lock
-      - name: Install
+      - name: Install dependencies
         run: uv sync --extra test --extra dev --locked
-        working-directory: apps/core
-      - name: Lint
-        run: uv run ruff check src tests ../../scripts
-        working-directory: apps/core
-      - name: Format check
-        run: uv run ruff format --check src tests ../../scripts
         working-directory: apps/core
       - name: Validate datasets
         run: python3 scripts/validate_datasets.py
-      - name: Test
+      - name: Run tests
         run: uv run pytest -q
         working-directory: apps/core
+
+  build:
+    name: Build
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.11"
+          enable-cache: true
+          cache-dependency-glob: apps/core/uv.lock
       - name: Build release artifacts
         run: python3 scripts/build_releases.py
       - name: Build wheel
-        if: matrix.python-version == '3.11'
         run: uv build
         working-directory: apps/core
 
-  examples:
-    name: example ${{ matrix.example }}
+  typecheck-examples:
+    name: Typecheck example (${{ matrix.example }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
         example: [discord-word-filter, nestjs-message-guard]
     steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: oven-sh/setup-bun@v2.2.0
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2.2.0
         with:
           bun-version: 1.5.0
-      - run: bun install --frozen-lockfile
+      - name: Restore Bun install cache
+        uses: actions/cache@v6.1.0
+        continue-on-error: true
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('examples/**/bun.lock') }}
+          restore-keys: |
+            bun-${{ runner.os }}-${{ runner.arch }}-
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
         working-directory: examples/${{ matrix.example }}
-      - run: bun run typecheck
+      - name: Typecheck
+        run: bun run typecheck
         working-directory: examples/${{ matrix.example }}
+
+  ci-success:
+    name: CI success
+    if: always()
+    needs: [lint, test, build, typecheck-examples]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Check job results
+        run: |
+          if [[ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" == "true" ]]; then
+            echo "::error::One or more CI jobs failed or were cancelled"
+            exit 1
+          fi
+          echo "All CI jobs passed."
