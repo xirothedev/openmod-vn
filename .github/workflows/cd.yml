@@ -1,42 +1,53 @@
-name: cd
+name: Release
 
 on:
   push:
     tags:
       - "v*.*.*"
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
-  group: cd-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   release:
+    name: Release
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.11"
           enable-cache: true
           cache-dependency-glob: apps/core/uv.lock
-      - run: uv sync --extra test --extra dev --locked
+      - name: Install dependencies
+        run: uv sync --extra test --extra dev --locked
         working-directory: apps/core
-      - run: uv run ruff check src tests ../../scripts
+      - name: Lint
+        run: uv run ruff check src tests ../../scripts
         working-directory: apps/core
-      - run: uv run ruff format --check src tests ../../scripts
+      - name: Check formatting
+        run: uv run ruff format --check src tests ../../scripts
         working-directory: apps/core
-      - run: python3 scripts/validate_datasets.py
-      - run: uv run pytest -q
+      - name: Validate datasets
+        run: python3 scripts/validate_datasets.py
+      - name: Run tests
+        run: uv run pytest -q
         working-directory: apps/core
-      - run: python3 scripts/build_releases.py
+      - name: Build release artifacts
+        run: python3 scripts/build_releases.py
       # Weights (dist/viguard-x/*) are built on bvpt3, not CI: place them in
       # dist/viguard-x/ before tagging and they ride the same release.
       # Missing weights do not fail the release (fail_on_unmatched_files: false).
-      - uses: softprops/action-gh-release@v3.1.0
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v3.1.0
         with:
           files: |
             dist/openmod.db
