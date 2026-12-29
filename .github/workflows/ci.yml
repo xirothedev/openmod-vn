@@ -13,8 +13,38 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      python: ${{ steps.filter.outputs.python }}
+      examples: ${{ steps.filter.outputs.examples }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dorny/paths-filter@v4.0.3
+        id: filter
+        with:
+          predicate-quantifier: some-with-excludes
+          filters: |
+            python:
+              - 'apps/core/**'
+              - 'scripts/**'
+              - 'datasets/**'
+              - '.github/workflows/ci.yml'
+            examples:
+              - 'examples/**'
+              - '.github/workflows/ci.yml'
+
   lint:
     name: Lint
+    needs: changes
+    if: needs.changes.outputs.python == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -40,6 +70,8 @@ jobs:
 
   test:
     name: Test (Python ${{ matrix.python-version }})
+    needs: changes
+    if: needs.changes.outputs.python == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -68,7 +100,8 @@ jobs:
 
   build:
     name: Build
-    needs: [lint, test]
+    needs: [changes, lint, test]
+    if: (needs.changes.outputs.python == 'true' || github.event_name != 'pull_request') && !failure() && !cancelled()
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -90,6 +123,8 @@ jobs:
 
   typecheck-examples:
     name: Typecheck example (${{ matrix.example }})
+    needs: changes
+    if: needs.changes.outputs.examples == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
